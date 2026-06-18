@@ -1,0 +1,8 @@
+.venv
+.vscode
+
+typings*
+node_modules
+
+package.json
+package-lock.json
