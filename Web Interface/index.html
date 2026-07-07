@@ -9,22 +9,42 @@
     </head>
     <body>
         <h2>ESP32-C6 WebSerial Controller</h2>
-        <button id="connectBtn">Connect to ESP32</button>
 
-        <div id="passwordSender" hidden>
-            <input  id="espPassword" placeholder="Password" />
-            <button id="sendPasswordBtn">Register Password</button>
+        <button id="connectSerialBtn">USB Connect</button>
+        <button id="connectWebSocketBtn">Wireless Connect</button>
+        <button id="disconnectBtn">Disconnect</button>
+        <button id="configureBtn" disabled>Configs</button>
+
+        <div id="configPanel" hidden>
+            <div>
+                <input  id="espPassword" placeholder="Password" />
+                <button id="sendPasswordBtn">Register Password</button>
+            </div>
+
+            <div>
+                <input  id="networkSSID" placeholder="WiFi SSID" />
+                <input  id="networkPassword" placeholder="WiFi Password" />
+                <button id="sendNetworkBtn">Register Network</button>
+            </div>
         </div>
 
-        <div id="networkSender" hidden>
-            <input  id="networkSSID" placeholder="WiFi SSID" />
-            <input  id="networkPassword" placeholder="WiFi Password" />
-            <button id="sendNetworkBtn">Register Network</button>
+        <div id="pilotPanel" hidden>
+            <input id="websocketIP" placeholder="Websocket IP">
+            <button id="websocketConnect">Connect</button><br>
+
+            <div class="joystick-container" id="joystick1">
+                <div class="joystick-handle" id="handle1"></div>
+            </div>
+
+            <div class="joystick-container" id="joystick2">
+                <div class="joystick-handle" id="handle2"></div>
+            </div>
         </div>
         
         <h3>Received Data:</h3>
         <div id="log"></div>
 
         <script type="module" src="script.js" defer></script>
+        <script type="module" src="joysticks.js" defer></script>
     </body>
 </html>

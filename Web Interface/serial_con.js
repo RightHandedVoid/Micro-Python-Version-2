@@ -1,10 +1,32 @@
 // @ts-nocheck
 const GLOBAL_EOL = "\n";
+const Control_STX = 0x02;
+const Control_ETX = 0x03;
+
+function intToBytes(num, byteSize = 4, littleEndian = false) {
+    const buffer = new ArrayBuffer(byteSize);
+    const view = new DataView(buffer);
+    
+    // Set the value based on your expected integer size
+    if (byteSize === 4) view.setInt32(0, num, littleEndian);
+    else if (byteSize === 2) view.setInt16(0, num, littleEndian);
+    else if (byteSize === 1) view.setInt8(0, num, littleEndian);
+    
+    // Convert the buffer into a readable array of bytes
+    return new Uint8Array(buffer);
+}
 
 class SerialConnection {
     #SerialReference = null;
     #WebSerialPort = null;
-    #KeepReading = true; // Flag to gracefully stop the read loop if needed
+    #WebSerialReader = null;
+    #ReadableStreamClosed = null;
+    #KeepReading = false;
+
+    #IsConnected = false;
+
+    #PacketSeqNum = 0;
+    #PacketRcvRes = false;
 
     constructor() {
         // Predefined Variables
@@ -13,6 +35,10 @@ class SerialConnection {
         // Overwriteable Variables
         this._WEB_SERIAL_POSSIBLE = true;
         this._WEB_SERIAL_CONNECTED = false;
+    };
+
+    IsConnected() {
+        return this.#IsConnected;
     };
 
     async _CreateSerialConnection() {
@@ -29,8 +55,10 @@ class SerialConnection {
                 this.#SerialReference = navigator.serial;
 
                 await this.#WebSerialPort.open({ baudRate: this._BAUD_RATE });
+
                 this._WEB_SERIAL_CONNECTED = true;
                 this.#KeepReading = true;
+                this.#IsConnected = true;
 
                 // Start the read loop without blocking the main execution thread
                 this._ReadLoop();
@@ -43,7 +71,47 @@ class SerialConnection {
         };
     };
 
-    async SendData(json_data) {
+    async _DisconnectSerialConnection() {
+        this.#KeepReading = false;
+        this.#IsConnected = false;
+        this._WEB_SERIAL_CONNECTED = false;
+
+        // Cancel the reader — this propagates through the TextDecoderStream
+        // back to port.readable, which unblocks the pipeTo pipe.
+        // Do NOT call releaseLock() here; _ReadLoop's finally block owns that.
+        if (this.#WebSerialReader) {
+            try {
+                await this.#WebSerialReader.cancel();
+            } catch (err) {
+                console.log(`Reader cancel notice: ${err.message}`);
+            }
+        }
+
+        // Capture the promise before _ReadLoop's finally can null it out,
+        // then wait for the pipe to fully settle so port.readable is unlocked.
+        const pipePromise = this.#ReadableStreamClosed;
+        if (pipePromise) {
+            await pipePromise.catch(() => {});
+        }
+
+        if (this.#WebSerialPort) {
+            try {
+                await this.#WebSerialPort.close();
+                console.log("Port closed successfully");
+            } catch (err) {
+                console.error(`Error while closing port: ${err.message}`);
+            }
+            this.#WebSerialPort = null;
+        }
+    };
+
+    __CreatePacket(json_data) {
+        let packet = Control_STX + intToBytes(this.#PacketSeqNum, 1);
+
+
+    };
+
+    async _SendData(json_data) {
         if (this.#WebSerialPort && this.#WebSerialPort.writable) {
             const encoder = new TextEncoder();
             const writer = this.#WebSerialPort.writable.getWriter();
@@ -63,58 +131,53 @@ class SerialConnection {
         }
     };
 
-    UseData(data) {
+    _UseData(data) {
         // Data is now guaranteed to be a single full line string stripped of its \n
         console.log(data);
     };
 
-    // Continuously read and reconstruct streamed chunks into full lines
     async _ReadLoop() {
-        while (this.#WebSerialPort && this.#WebSerialPort.readable && this.#KeepReading) {
-            let reader;
-            try {
-                // We use standard streams to handle decoding and splitting lines natively
-                const textDecoderStream = new TextDecoderStream();
-                const readableStreamClosed = this.#WebSerialPort.readable.pipeTo(textDecoderStream.writable);
+        if (!this.#WebSerialPort || !this.#WebSerialPort.readable) return;
 
-                // Read from the decoded text stream
-                reader = textDecoderStream.readable.getReader();
-                let buffer = "";
+        const textDecoderStream = new TextDecoderStream();
+        // Store the pipe promise so _DisconnectSerialConnection can await it.
+        // This MUST be caught somewhere — an unhandled rejection is what surfaces
+        // as "The device has been lost" in the DevTools console.
+        this.#ReadableStreamClosed = this.#WebSerialPort.readable.pipeTo(textDecoderStream.writable);
+        this.#WebSerialReader = textDecoderStream.readable.getReader();
+        let buffer = "";
 
-                while (this.#KeepReading) {
-                    const { value, done } = await reader.read();
-                    if (done) break;
+        try {
+            while (this.#KeepReading) {
+                const { value, done } = await this.#WebSerialReader.read();
+                if (done) break;
 
-                    if (value) {
-                        buffer += value;
-                        // Split the buffer by your end-of-line character
-                        const lines = buffer.split(GLOBAL_EOL);
-
-                        // Keep the last, potentially incomplete segment in the buffer
-                        buffer = lines.pop();
-
-                        // Process every fully received line
-                        for (const line of lines) {
-                            if (line.trim() !== "") {
-                                this.UseData(line);
-                            }
+                if (value) {
+                    buffer += value;
+                    const lines = buffer.split(GLOBAL_EOL);
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                        if (line.trim() !== "") {
+                            this._UseData(line);
                         }
                     }
                 }
-            } catch (err) {
-                console.log(`\n[Read Error Caught]: ${err.message}\n`);
-            } finally {
-                if (reader) {
-                    try {
-                        reader.releaseLock();
-                    } catch (e) {
-                        // Handle cases where the stream is already closed/errored
-                    }
-                }
             }
-
-            // Brief pause before trying to re-establish the stream if dropped unexpectedly
-            await new Promise(resolve => setTimeout(resolve, 1000));
+        } catch (err) {
+            console.log(`\n[Read Error Caught]: ${err}\n`);
+            console.log(`\n[Read Error Caught]: ${err.message}\n`);
+        } finally {
+            if (this.#WebSerialReader) {
+                try {
+                    this.#WebSerialReader.releaseLock();
+                } catch (e) {}
+                this.#WebSerialReader = null;
+            }
+            // Await and suppress the pipe promise here so it is never unhandled.
+            // port.readable stays locked until this settles, so we must await it
+            // before _DisconnectSerialConnection can safely call port.close().
+            await this.#ReadableStreamClosed.catch(() => {});
+            this.#ReadableStreamClosed = null;
         }
     };
 };

@@ -4,7 +4,7 @@ from wifi import WiFi
 from ws_handler import WS_Handler
 
 import sys
-import select
+import time
 
 
 class Main:
@@ -12,61 +12,65 @@ class Main:
         self._settings = Settings()
         self._serialcon = SerialCon(self._settings)
         self._wifi = WiFi()
-
         self._ws_handler = None
-        self._has_sent_ip = False
-        self._need_to_send_ip = True
-        self._needs_network = False
+        self._ws_started = False
         self._running = True
-
         self._main()
 
-    def _commit_suicide(self):
+    def _shutdown(self):
         self._running = False
 
-    def _connect_to_network(self, saved_networks) -> str | bool:
+    def _connect_to_network(self, saved_networks):
         for network in saved_networks:
             try:
-                res, ipaddr = self._wifi.__connect_wifi(network['SSID'], network['PASSWORD'])
-
-                if res:
-                    return ipaddr
-
+                connected, ipaddr = self._wifi._connect_wifi(network['SSID'], network['PASSWORD'])
+                if connected:
+                    return network['SSID'], ipaddr
             except Exception as e:
-                pass
-        
-        return False
+                print(f"Failed to connect to {network.get('SSID', '?')}: {e}")
+        return None, None
+
+    def _start_ws_server(self, ipaddr, SSID):
+        try:
+            self._ws_handler = WS_Handler(self._shutdown, ipaddr)
+            self._ws_started = True
+            sys.stdout.write(f"WebSocket server started on port 8080 at {SSID}\n")
+        except Exception as e:
+            sys.stdout.write(f"Failed to start WebSocket server: {e}\n")
 
     def _main(self):
         saved_networks = self._settings.get_WiFi_Networks()
+        needs_network = saved_networks is None
+        need_to_send_ip = True
 
         while self._running:
-            # If no WiFi networks saved
-            if not saved_networks or self._needs_network:
+            if self._ws_started:
+                time.sleep(1)
+                continue
+
+            if needs_network:
+                # No saved credentials — collect them interactively over serial
                 self._serialcon._main()
                 saved_networks = self._settings.get_WiFi_Networks()
+                needs_network = saved_networks is None
+                need_to_send_ip = True
+                continue
 
-                self._needs_network = False
-                self._has_sent_ip = False
+            SSID, ipaddr = self._connect_to_network(saved_networks)
 
-            # If WiFi networks have been saved
-            else:
-                ipaddr = self._connect_to_network(saved_networks)
-                res = False
+            if ipaddr is None:
+                sys.stdout.write("Could not connect to any saved network; re-entering setup.\n")
+                needs_network = True
+                continue
 
-                if self._need_to_send_ip:
-                    res = self._serialcon._send_ip_over_serial(ipaddr)
+            if need_to_send_ip:
+                result = self._serialcon._send_ip_over_serial(ipaddr)
+                if result is False:
+                    # Serial device reported no network; re-enter setup
+                    needs_network = True
+                    continue
+                # True (IP sent to serial) and None (serial timeout/absent) both allow proceeding
+                need_to_send_ip = False
 
-                if res is True:
-                    self._has_sent_ip = True
-
-                elif res is False:
-                    self._needs_network = True
-
-                if not self._needs_network and res is None:
-                    self._need_to_send_ip = False
-                    
-                    if not self._ws_handler:
-                        self._ws_handler = WS_Handler(self._commit_suicide)
-
-                        sys.stdout.write(f"Web Socket Server started on Port 8080\n")
+            if not self._ws_handler:
+                self._start_ws_server(ipaddr, SSID)

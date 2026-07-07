@@ -24,6 +24,7 @@ class SerialCon:
             # 1. Check if the overall timeout has been exceeded
             if time.time() - start_time > timeout_seconds:
                 sys.stdout.write("Timeout reached waiting for IP_GET request.\n")
+                print(ip_addr[0])
                 break
 
             # 2. Poll for data with a 100ms timeout
@@ -43,10 +44,13 @@ class SerialCon:
                         return False
                     
                     elif msg_data_ip_get and ip_addr:
-                        sys.stdout.write(f"{ip_addr}\n")
+                        obj = {"IP_ADDR": ip_addr[0]}
+                        sys.stdout.write(f"{json.dumps(obj)}\n")
                         return True
     
     def _main(self):
+        sys.stdout.write("Running SerialCon _Main")
+
         while self.__setting_up:
             complete_msg = None
             while True:
