@@ -75,6 +75,8 @@ document.addEventListener("touchend", (e) => {
       handle1.style.cursor = 'grab';
       handle1.style.left = center + 'px';
       handle1.style.top = center + 'px';
+
+      updateJoystick(joystick1, handle1, { touches: [touch] }, true);
     }
     if (touch.identifier === touchId2) {
       isDragging2 = false;
@@ -83,6 +85,8 @@ document.addEventListener("touchend", (e) => {
       handle2.style.cursor = 'grab';
       handle2.style.left = center + 'px';
       handle2.style.top = center + 'px';
+
+      updateJoystick(joystick2, handle2, { touches: [touch] }, true);
     }
   }
 });
@@ -124,6 +128,8 @@ joystick1.addEventListener('mouseup', () => {
   handle1.style.cursor = 'grab';
   handle1.style.left = center + 'px';
   handle1.style.top = center + 'px';
+
+  updateJoystick(joystick1, handle1, { touches: [touch] }, true);
 });
 
 joystick2.addEventListener('mouseup', () => {
@@ -131,6 +137,8 @@ joystick2.addEventListener('mouseup', () => {
   handle2.style.cursor = 'grab';
   handle2.style.left = center + 'px';
   handle2.style.top = center + 'px';
+
+  updateJoystick(joystick2, handle2, { touches: [touch] }, true);
 });
 
 handle1.style.left = center + 'px';

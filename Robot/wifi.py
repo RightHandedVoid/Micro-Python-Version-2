@@ -1,40 +1,17 @@
 import network
-import time
-import gc
 
 
 class WiFi:
     def __init__(self):
-        self._wlan = network.WLAN(network.STA_IF) 
+        self.essid = "BattleBot"
 
-        if self._wlan.active():
-            self._wlan.active(False)
-            time.sleep(0.5)
-
-        gc.collect()
-
-        self._wlan.active(True)
-        self._wlan.config(pm=network.WLAN.PM_NONE)
+        ap = network.WLAN(network.AP_IF)
+        ap.active(True)                       # activate first
+        ap.config(
+            essid=self.essid,
+            password='battlebot',       # 8+ chars for WPA2, or authmode=AUTH_OPEN
+            channel=6
+        )
     
-    def _connect_wifi(self, ssid, password) -> tuple[bool, str | None]:
-        self._wlan.active(False)
-        time.sleep(0.5)
-        self._wlan.active(True)
-
-        if not self._wlan.isconnected():
-            if password == "":
-                self._wlan.connect(ssid)
-            
-            else:
-                self._wlan.connect(ssid, password)
-            
-            timeout = 10
-            while not self._wlan.isconnected() and timeout > 0:
-                time.sleep(1)
-                timeout -= 1
-        
-        if self._wlan.isconnected():
-            return True, self._wlan.ifconfig()
-            
-        else:
-            return False, None
+    def _get_ssid(self):
+        return self.essid
