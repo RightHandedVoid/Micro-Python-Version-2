@@ -1,12 +1,73 @@
+html, body {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+}
+
 body {
+    display: flex;
+    flex-direction: column;
     font-family: sans-serif;
-    margin: 20px;
+    background: rgb(73, 73, 94);
+}
+
+#control-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+#driver-station {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 25px;
+    padding: 10px;
+    background: rgb(22, 20, 24);
+}
+
+#driver-modes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#driver-battery {
+    display: flex;
+    flex-direction: column;
+}
+
+#console {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (pointer: coarse) and (max-height: 500px) {
+    #console { display: none; }
+    #driver-battery { flex-direction: row; gap: 10px; }
+    #driver-modes { flex-direction: row; }
+    #driver-station { padding: 6px 10px; }
+    h3 { font-size: 14px; margin: 4px 0; }
+}
+
+h3 {
+    color: rgb(255, 255, 255);
+    white-space: nowrap;
+}
+
+h4 {
+    color: rgb(255, 255, 255);
+    white-space: nowrap;
 }
 
 button {
     padding: 10px;
     font-size: 16px;
     cursor: pointer;
+    background: rgb(55, 52, 58);
+    color: rgb(161, 161, 161);
 }
 
 input {
@@ -15,11 +76,24 @@ input {
     cursor: pointer;
 }
 
+p {
+    color: goldenrod;
+}
+
+.columns {
+    display: flex;
+    z-index: 2;
+    flex-wrap: nowrap;
+    gap: 25px;
+    position: relative;
+    background: rgb(22, 20, 24);
+}
+
 #log {
-    width: 100%;
-    height: 200px;
+    flex: 1;
     margin-top: 10px;
-    background: #eee;
+    color: rgb(17, 216, 17);
+    background: rgb(55, 52, 58);
     padding: 10px;
     overflow-y: scroll;
     white-space: pre-wrap;
@@ -29,19 +103,23 @@ input {
     display: inline-block;
     margin: 20px;
     border: 2px solid black;
-    width: 200px;
+    width: min(200px, 55dvh);
     height: 200px;
     position: relative;
     background-color: lightgray;
     border-radius: 50%;
+    touch-action: none;
 }
+
 .joystick-handle {
-    width: 50px;
-    height: 50px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 25%;
     background-color: red;
     border-radius: 50%;
-    position: absolute;
-    left: 75px;
-    top: 75px;
     cursor: grab;
+    touch-action: none;
+    height: 25%;
 }

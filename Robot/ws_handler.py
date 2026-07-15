@@ -18,19 +18,16 @@ class WS_Handler:
         self.SRV.Start(threaded=True)
 
     def _acceptWebSocketCallback(self, webSocket, httpClient) :
-        print("WS ACCEPT")
         webSocket.RecvTextCallback   = self._recvTextCallback
         webSocket.RecvBinaryCallback = self._recvBinaryCallback
         webSocket.ClosedCallback     = self._closedCallback
 
     def _recvTextCallback(self, webSocket, msg) :
-        print("WS RECV TEXT : %s" % msg)
         webSocket.SendText("Reply for %s" % msg)
 
-        self._robot._handleWSMessage(json.loads(msg))
+        self._robot.mark_alive()
+        self._robot._handleWSMessage(webSocket, json.loads(msg))
 
-    def _recvBinaryCallback(self, webSocket, data) :
-        print("WS RECV DATA : %s" % data)
+    def _recvBinaryCallback(self, webSocket, data) : pass
 
-    def _closedCallback(self, webSocket) :
-        print("WS CLOSED")
+    def _closedCallback(self, webSocket) : pass

@@ -33,7 +33,8 @@ class Main:
 
         while self._running:
             if self._ws_started:
-                time.sleep(1)
+                self._robot.watchdog_tick()
+                time.sleep_ms(50)
                 continue
 
             if not self._ws_handler:

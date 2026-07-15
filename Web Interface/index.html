@@ -11,22 +11,43 @@
         <link rel="stylesheet" href="styles.css">
     </head>
     <body>
-        <h2>BattleBot Controller</h2>
+        <!-- Controls -->
+        <div id="control-panel">
+            <div class="joystick-container" id="joystick1">
+                <div class="joystick-handle" id="handle1"></div>
+            </div>
 
-        <input id="websocketIP" placeholder="Websocket IP">
-        <button id="websocketConnect">Connect</button><br>
+            <span id="joystick-spacing"></span>
 
-        <div class="joystick-container" id="joystick1">
-            <div class="joystick-handle" id="handle1"></div>
+            <div class="joystick-container" id="joystick2">
+                <div class="joystick-handle" id="handle2"></div>
+            </div>
         </div>
 
-        <div class="joystick-container" id="joystick2">
-            <div class="joystick-handle" id="handle2"></div>
-        </div>
-        
-        <h3>Received Data:</h3>
-        <div id="log"></div>
+        <!-- Driver Station -->
+        <div class="columns" id="driver-station">
+            <div id="driver-modes">
+                <h3>Robot Mode/Status</h3>
+                <button id="teleopButton">Teleop</button>
+                <button id="autoButton">Auto</button>
+                <button id="websocketConnect">Connect</button>
+                <button id="websocketDisconnect" disabled>Disconnect</button>
+            </div>
 
+            <div id="driver-battery">
+                <h3>Battery Level</h3>
+                <h4>Robot Power</h4>
+                <p id="robot-percent">0%</p>
+                <h4>PC Power</h4>
+            </div>
+
+            <div id="console">
+                <h3>Console</h3>
+                <div id="log"></div>
+            </div>
+        </div>
+
+        <script type="module" src="control_state.js" defer></script>
         <script type="module" src="script.js" defer></script>
         <script type="module" src="joysticks.js" defer></script>
     </body>
