@@ -6,22 +6,36 @@ import math
 
 TIMEOUT_MS = 250
 PWM_FREQUENCY = 1000
+BLINK_MS = 500
 
 
 class Robot:
     def __init__(self):
         self._last_msg = None
-        self._telemetry_counter = 0
+        self._telem_ctr = 0
 
+        self._teleop = False
+        self._last_blink = time.ticks_ms()
+
+        self.led = Pin(2, Pin.OUT)
         self.vsense = ADC(Pin(1))
         self.motor1 = PWM(23, freq=PWM_FREQUENCY, duty_u16=0), PWM(16, freq=PWM_FREQUENCY, duty_u16=0)
         self.motor2 = PWM(21, freq=PWM_FREQUENCY, duty_u16=0), PWM(22, freq=PWM_FREQUENCY, duty_u16=0)
 
         self.deadzone = 10
         self.vense_sample_size = 10
+        self.led.value(1)
 
     def mark_alive(self):
         self._last_msg = time.ticks_ms()
+
+    def led_tick(self):
+        if not self._teleop:
+            self.led.value(1)                        # solid = ready
+            return
+        if time.ticks_diff(time.ticks_ms(), self._last_blink) >= BLINK_MS:
+            self._last_blink = time.ticks_ms()
+            self.led.value(0 if self.led.value() else 1)
 
     def get_state_of_charge(self):
         arr = []
@@ -87,14 +101,19 @@ class Robot:
         return int(min_duty + (angle / 100) * (max_duty - min_duty))
 
     def Drive(self, ws_msg: dict[str: bool | dict[str: int]]):
-        if ws_msg:
-            ws_msg.pop("Teleoperation", None)
-            ws_msg.pop("Autonomous", None)
+        c_ws_msg = ws_msg.copy()
 
-        joystick1_duty = self._calculate_duty(ws_msg["Joystick_1"]["Y"])
-        joystick2_duty = self._calculate_duty(ws_msg["Joystick_2"]["Y"])
+        if c_ws_msg:
+            if c_ws_msg["Teleoperation"] == False:
+                return
 
-        for k, v in ws_msg.items():
+            c_ws_msg.pop("Teleoperation", None)
+            c_ws_msg.pop("Autonomous", None)
+
+        joystick1_duty = self._calculate_duty(c_ws_msg["Joystick_1"]["Y"])
+        joystick2_duty = self._calculate_duty(c_ws_msg["Joystick_2"]["Y"])
+
+        for k, v in c_ws_msg.items():
             joystick_val = v["Y"]
             motor = None
             duty = None
@@ -119,13 +138,15 @@ class Robot:
                 motor[0].duty_u16(0)
                 motor[1].duty_u16(0)
 
-    def _handleWSMessage(self, websocket, ws_msg):
-        if ws_msg["Teleoperation"] == True:
-            self.Drive(ws_msg)
-        
+    def _handleWSMessage(self, websocket, ws_msg: dict):
         self._telem_ctr = (self._telem_ctr + 1) % 20
+
         if self._telem_ctr == 0:
             websocket.SendText(json.dumps({
                 "t": "telem", 
                 "soc": self.get_state_of_charge()
             }))
+
+        self.Drive(ws_msg)
+
+        self._teleop = ws_msg["Teleoperation"]

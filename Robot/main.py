@@ -34,7 +34,8 @@ class Main:
         while self._running:
             if self._ws_started:
                 self._robot.watchdog_tick()
-                time.sleep_ms(50)
+                self._robot.led_tick()
+                time.sleep_ms(5)
                 continue
 
             if not self._ws_handler:
