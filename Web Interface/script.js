@@ -74,7 +74,7 @@ websocketConnect.addEventListener('click', async () => {
     // { "t": "telem", "soc": self.get_state_of_charge() }
 
     try {
-      const m = JSON.parse(e.data);
+      const m = JSON.parse(event.data);
 
       if (m.t === "telem") {
         robotPercentDisplay.textContent = `${(m.soc * 100)}%`;
