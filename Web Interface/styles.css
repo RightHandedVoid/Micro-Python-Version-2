@@ -79,6 +79,10 @@ button {
     color: rgb(161, 161, 161);
 }
 
+button:disabled {
+    background: rgb(14, 14, 15);
+}
+
 input {
     padding: 10px;
     font-size: 16px;
@@ -119,11 +123,10 @@ p {
     display: inline-block;
     margin: 20px;
     border: 2px solid black;
-    width: min(200px, 55dvh);
-    height: 200px;
+    width: 2dvw;
+    height: 75dvh;
     position: relative;
     background-color: lightgray;
-    border-radius: 50%;
     touch-action: none;
 }
 
@@ -132,10 +135,10 @@ p {
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: 25%;
+    width: 350%;
     background-color: red;
-    border-radius: 50%;
+    border-radius: 15%;
     cursor: grab;
     touch-action: none;
-    height: 25%;
+    height: 10%;
 }

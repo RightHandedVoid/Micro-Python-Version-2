@@ -22,20 +22,18 @@ function createJoystick(joystick, handle, key) {
     ControlState[key] = { X: x, Y: y };
   }
 
-  // LIVE TRACKING ONLY.
-  // Called exclusively with real pointer coordinates in *client* space.
-  function update(clientX, clientY) {
+  // LIVE TRACKING ONLY. Vertical axis only.
+  function update(clientY) {
     const rect = joystick.getBoundingClientRect();
-    const radius = (rect.width - handle.offsetWidth) / 2;  // the one number
+    const radius = (rect.height - handle.offsetHeight) / 2;  // the one number, now vertical
 
-    const dx = clamp(clientX - (rect.left + rect.width / 2), -radius, radius);
     const dy = clamp(clientY - (rect.top + rect.height / 2), -radius, radius);
 
     handle.style.transform =
-      `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      `translate(-50%, calc(-50% + ${dy}px))`;   // X stays centered, only Y moves
 
     writeState(
-      Math.round((-dx / radius) * 100),
+      0,
       Math.round((-dy / radius) * 100)
     );
   }
@@ -62,7 +60,7 @@ function createJoystick(joystick, handle, key) {
 
   document.addEventListener('mousemove', (e) => {
     if (!isDragging) return;
-    update(e.clientX, e.clientY);
+    update(e.clientY);
   });
 
   document.addEventListener('mouseup', () => {
@@ -85,7 +83,7 @@ function createJoystick(joystick, handle, key) {
     for (const touch of e.changedTouches) {
       if (touch.identifier === touchId) {
         e.preventDefault()
-        update(touch.clientX, touch.clientY);
+        update(touch.clientY);
       }
     }
   }, { passive: false });
