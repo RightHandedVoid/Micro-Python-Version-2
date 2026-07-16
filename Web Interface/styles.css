@@ -124,7 +124,7 @@ p {
     margin: 20px;
     border: 2px solid black;
     width: 2dvw;
-    height: 75dvh;
+    height: min(300px, 75dvh);
     position: relative;
     background-color: lightgray;
     touch-action: none;
