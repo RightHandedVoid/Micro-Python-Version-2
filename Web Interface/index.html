@@ -17,11 +17,7 @@
                 <div class="joystick-handle" id="handle1"></div>
             </div>
 
-            <span id="joystick-spacing"></span>
-
             <button id="mechanism-button">M</button>
-
-            <span id="joystick-spacing"></span>
 
             <div class="joystick-container" id="joystick2">
                 <div class="joystick-handle" id="handle2"></div>
@@ -31,7 +27,11 @@
         <!-- Driver Station -->
         <div class="columns" id="driver-station">
             <div id="driver-modes">
-                <h3>Robot Mode/Status</h3>
+                <div id="driver-status">
+                    <h3>Robot Mode/Status</h3>
+                    <p id="driver-state">Disconnected</p>
+                </div>
+                
                 <button id="teleopButton">Teleop</button>
                 <button id="autoButton">Auto</button>
                 <button id="websocketConnect">Connect</button>
@@ -39,9 +39,9 @@
             </div>
 
             <div id="driver-battery">
-                <h3 id="battery-level">Battery Level</h3>
-                <h4>Robot Power</h4>
+                <h3>Charge Level</h3>
                 <p id="robot-percent">0%</p>
+                <p id="robot-voltage">0.0V</p>
             </div>
 
             <div id="console">

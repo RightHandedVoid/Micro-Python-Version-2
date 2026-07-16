@@ -51,31 +51,31 @@ class Robot:
         volts = float(math.floor(current_soc * 10) / 10)
 
         if volts >= 8.2:
-            return 1.0
+            return 1.0, volts
         
         elif volts < 8.2 and volts >= 8.0:
-            return 0.9
+            return 0.9, volts
         
         elif volts < 8.0 and volts >= 7.7:
-            return 0.8
+            return 0.8, volts
         
         elif volts < 7.7 and volts >= 7.4:
-            return 0.6
+            return 0.6, volts
         
         elif volts < 7.4 and volts >= 7.2:
-            return 0.4
+            return 0.4, volts
         
         elif volts < 7.2 and volts >= 7.0:
-            return 0.25
+            return 0.25, volts
         
         elif volts < 7.0 and volts >= 6.8:
-            return 0.1
+            return 0.1, volts
         
         elif volts < 6.8 and volts >= 5.5:
-            return 0.05
+            return 0.05, volts
         
         else:
-            return 0
+            return 0, volts
 
     def watchdog_tick(self):
         if self._last_msg is None:
@@ -143,9 +143,12 @@ class Robot:
         self._telem_ctr = (self._telem_ctr + 1) % 20
 
         if self._telem_ctr == 0:
+            soc, volts = self.get_state_of_charge()
+
             websocket.SendText(json.dumps({
                 "t": "telem", 
-                "soc": self.get_state_of_charge()
+                "soc": soc,
+                "v": volts
             }))
 
         self.Drive(ws_msg)

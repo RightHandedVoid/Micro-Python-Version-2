@@ -12,7 +12,9 @@ const websocketConnect = document.getElementById('websocketConnect');
 const websocketDisconnect = document.getElementById('websocketDisconnect');
 const logDiv = document.getElementById('log');
 const robotPercentDisplay = document.getElementById('robot-percent');
+const robotVoltageDisplay = document.getElementById("robot-voltage");
 const mechanismButton = document.getElementById("mechanism-button");
+const driverStationState = document.getElementById("driver-state");
 
 function appendToLog(text) {
   logDiv.textContent += text;
@@ -60,12 +62,16 @@ teleopButton.addEventListener('click', async () => {
   ControlState.Teleoperation = true
   ControlState.Autonomous = false;
 
+  driverStationState.textContent = "Teleoperation";
+
   appendToLog("Activating Teleoperated Mode!" + GLOBAL_EOL);
 });
 
 autoButton.addEventListener('click', async () => {
   ControlState.Teleoperation = false;
   ControlState.Autonomous = true;
+
+  driverStationState.textContent = "Autonomous";
 
   appendToLog("Activating Autonomous Mode!" + GLOBAL_EOL);
 });
@@ -85,6 +91,7 @@ websocketConnect.addEventListener('click', async () => {
 
       if (m.t === "telem") {
         robotPercentDisplay.textContent = `${(m.soc * 100)}%`;
+        robotVoltageDisplay.textContent = `${m.v}V`;
         
       } else {
         appendToLog(event.data + GLOBAL_EOL);
@@ -107,6 +114,8 @@ websocketConnect.addEventListener('click', async () => {
 
   websocketConnect.disabled = true;
   websocketDisconnect.disabled = false;
+
+  driverStationState.textContent = "Connected";
 });
 
 websocketDisconnect.addEventListener('click', async () => {
@@ -126,6 +135,8 @@ websocketDisconnect.addEventListener('click', async () => {
 
   websocketConnect.disabled = false;
   websocketDisconnect.disabled = true;
+
+  driverStationState.textContent = "Disconnected";
 });
 
 setInterval(() => sendToWS(ControlState), 50);

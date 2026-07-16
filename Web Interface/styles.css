@@ -35,8 +35,14 @@ body {
 }
 
 #driver-battery {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+}
+
+#driver-battery h3 {
+    grid-column: 1 / -1;   /* span both columns */
+    margin: 0 0 -18px;
 }
 
 #console {
@@ -58,7 +64,6 @@ body {
 
 @media (max-width: 750px) {
     #driver-battery { padding-left: 0dvh; }
-    #driver-battery > h3 { display: none; }
 }
 
 h3 {
@@ -79,8 +84,12 @@ button {
     color: rgb(161, 161, 161);
 }
 
+button:active {
+    background: rgb(17, 97, 10);
+}
+
 button:disabled {
-    background: rgb(14, 14, 15);
+    background: rgb(17, 97, 10);
 }
 
 input {
@@ -92,7 +101,7 @@ input {
 #mechanism-button {
     height: 25dvw;
     width: 25dvw;
-    border-radius: 25dvh;
+    border-radius: 50%;
     font-size: 15dvh;
 }
 
