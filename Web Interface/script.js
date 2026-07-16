@@ -12,6 +12,7 @@ const websocketConnect = document.getElementById('websocketConnect');
 const websocketDisconnect = document.getElementById('websocketDisconnect');
 const logDiv = document.getElementById('log');
 const robotPercentDisplay = document.getElementById('robot-percent');
+const mechanismButton = document.getElementById("mechanism-button");
 
 function appendToLog(text) {
   logDiv.textContent += text;
@@ -47,6 +48,12 @@ window.addEventListener('resize', () => {
 document.addEventListener('visibilitychange', () => {
   stick1.reset();
   stick2.reset();
+});
+
+mechanismButton.addEventListener('click', async () => {
+  ControlState.Mechanism = !ControlState.Mechanism;
+
+  appendToLog("Activating Mechanism!" + GLOBAL_EOL);
 });
 
 teleopButton.addEventListener('click', async () => {
@@ -94,9 +101,6 @@ websocketConnect.addEventListener('click', async () => {
   WebSocketInstance.addEventListener('close', (event) => {
     appendToLog("Disconnected from the WebSocket!" + GLOBAL_EOL);
 
-    stick1.reset();
-    stick2.reset();
-
     websocketConnect.disabled = false;
     websocketDisconnect.disabled = true;
   });
@@ -106,6 +110,14 @@ websocketConnect.addEventListener('click', async () => {
 });
 
 websocketDisconnect.addEventListener('click', async () => {
+  stick1.reset();
+  stick2.reset();
+
+  ControlState.Teleoperation = false;
+  ControlState.Autonomous = false;
+
+  sendToWS(ControlState);
+
   if (WebSocketInstance && WebSocketInstance.readyState === WebSocket.OPEN) {
     WebSocketInstance.close();
 

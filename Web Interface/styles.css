@@ -46,10 +46,19 @@ body {
 
 @media (pointer: coarse) and (max-height: 500px) {
     #console { display: none; }
-    #driver-battery { flex-direction: row; gap: 10px; }
+    #driver-battery {
+        flex-direction: row;
+        gap: 10px;
+        padding-left: 5dvw;
+    }
     #driver-modes { flex-direction: row; }
     #driver-station { padding: 6px 10px; }
     h3 { font-size: 14px; margin: 4px 0; }
+}
+
+@media (max-width: 750px) {
+    #driver-battery { padding-left: 0dvh; }
+    #driver-battery > h3 { display: none; }
 }
 
 h3 {
@@ -74,6 +83,13 @@ input {
     padding: 10px;
     font-size: 16px;
     cursor: pointer;
+}
+
+#mechanism-button {
+    height: 25dvw;
+    width: 25dvw;
+    border-radius: 25dvh;
+    font-size: 15dvh;
 }
 
 p {

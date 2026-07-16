@@ -4,7 +4,7 @@ import json
 import math
 
 
-TIMEOUT_MS = 250
+TIMEOUT_MS = 10000
 PWM_FREQUENCY = 1000
 BLINK_MS = 500
 
@@ -21,8 +21,8 @@ class Robot:
         self.vsense = ADC(Pin(1))
         self.motor1 = PWM(23, freq=PWM_FREQUENCY, duty_u16=0), PWM(16, freq=PWM_FREQUENCY, duty_u16=0)
         self.motor2 = PWM(21, freq=PWM_FREQUENCY, duty_u16=0), PWM(22, freq=PWM_FREQUENCY, duty_u16=0)
+        self.mechanism = Pin(0, Pin.OUT)
 
-        self.deadzone = 10
         self.vense_sample_size = 10
         self.led.value(1)
 
@@ -109,6 +109,7 @@ class Robot:
 
             c_ws_msg.pop("Teleoperation", None)
             c_ws_msg.pop("Autonomous", None)
+            c_ws_msg.pop("Mechanism", None)
 
         joystick1_duty = self._calculate_duty(c_ws_msg["Joystick_1"]["Y"])
         joystick2_duty = self._calculate_duty(c_ws_msg["Joystick_2"]["Y"])
@@ -126,11 +127,11 @@ class Robot:
                 motor = self.motor2
                 duty = joystick2_duty
 
-            if joystick_val <= -self.deadzone:
+            if joystick_val < 0:
                 motor[0].duty_u16(duty)
                 motor[1].duty_u16(0)
 
-            elif joystick_val >= self.deadzone:
+            elif joystick_val > 0:
                 motor[0].duty_u16(0)
                 motor[1].duty_u16(duty)
 
@@ -148,5 +149,7 @@ class Robot:
             }))
 
         self.Drive(ws_msg)
+
+        self.mechanism.value(1) if ws_msg["Mechanism"] == True else self.mechanism.value(0)
 
         self._teleop = ws_msg["Teleoperation"]
