@@ -51,15 +51,37 @@ The `control_state.js` file is purely dedicated to creating the "global" Control
 
 The robot code is based off of an XAIO ESP32 C6 using MicroPython, so you deploy it similarly. 
 
-To deploy code onto the micro controller, and to also flash the micro controller with MicroPython, it is advised to install and use [Thonny](https://thonny.org/).
-
 **XIAO ESP32 C6 PINOUT**
 ![](https://forum.seeedstudio.com/uploads/default/original/3X/e/6/e65acc8901676bc382061370a20af4e52b4aff1d.jpeg)
 
-Assuming your board is already soldered onto a premade PCB, these should be the respective pins for whichever mechanism or sensor connection.
+Assuming your board is already soldered onto a premade PCB, these should be the respective physical pins for whichever mechanism or sensor connection. 
+
+If they are not, you may change them in `robot.py`, you will have to reference the respective GPIO pin for the physical Pin inside the `Pin` or `ADC` classes.
 
 * Mechanism 1 - D0
 * VSENSE - D1
 * RSL - D2
 * Motor 1 - D5 & D6
 * Motor 2 - D3 & D4
+
+To deploy code onto the micro controller, and to also flash the micro controller with MicroPython, it is advised to install and use [Thonny](https://thonny.org/).
+
+Once the micro controller has been flashed with Micropython, upload the following files:
+
+* `boot.py`
+* `main.py`
+* `robot.py`
+* `wifi.py`
+* `ws_handler.py`
+* `/lib/`
+* `/Web Interface/` **MUST BE NAMED "*Web Interface*" EXACTLY**
+
+With those uploaded, you may press the "Stop/Restart Backend" button to refresh the micro controller. Should it reload with no issues, you may disconnect the micro controller from USB.
+
+When you reload the code, one of the connected motors may start spinning, but it should stop after some seconds. 
+
+Once it does stop, you should open WiFi settings on your mobile phone, or on your computer if it supports touchscreen. You should see `BattleBotXXXX` where the Xs are random numbers. 
+
+This resets when the robot is turned off and on, but you can connect to it without a password. Once you're connected, go to your web browser and type in `192.168.4.1`. You should see the control panel.
+
+To pilot the robot, press the `Connect` button, then press the `Teleop` button. You should now be able to move either slider to move that side's motor. You can also press the large `M` button to toggle the mechanism.
